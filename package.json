@@ -1,10 +1,14 @@
 {
-  "name": "scroll-driven-cinematic-prototype",
+  "name": "rosu-website",
   "version": "1.0.0",
   "private": true,
-  "description": "Scroll-driven frame-by-frame cinematic canvas prototype",
+  "description": "ROSU — Property Valuation New York web application",
   "scripts": {
+    "build": "node -c app.js && node -c server.js",
     "start": "node server.js",
     "dev": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
   }
 }

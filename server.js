@@ -2,7 +2,7 @@ const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
 
-const HOST = '127.0.0.1';
+const HOST = process.env.HOST || '0.0.0.0';
 const PORT = Number(process.env.PORT) || 4173;
 const ROOT_DIR = __dirname;
 
@@ -75,5 +75,5 @@ const server = http.createServer((req, res) => {
 });
 
 server.listen(PORT, HOST, () => {
-  console.log(`Scroll prototype listening at http://${HOST}:${PORT}`);
+  console.log(`ROSU website listening at http://${HOST}:${PORT}`);
 });
