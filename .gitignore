@@ -1,0 +1,8 @@
+# Raw split archives exceed GitHub's 100 MB per-file limit (already extracted)
+*.zip
+
+# OS & editor artifacts
+.DS_Store
+Thumbs.db
+desktop.ini
+node_modules/

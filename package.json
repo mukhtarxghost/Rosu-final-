@@ -1,0 +1,10 @@
+{
+  "name": "scroll-driven-cinematic-prototype",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Scroll-driven frame-by-frame cinematic canvas prototype",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  }
+}

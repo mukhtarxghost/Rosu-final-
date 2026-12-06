@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ROSU — Property Valuation • New York</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@400;500;600&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="preload" as="fetch" href="frames/frame_0001.webp" crossorigin="anonymous" />
+  <link rel="stylesheet" href="styles.css?v=23" />
+</head>
+<body>
+  <header class="site-header" id="site-header">
+    <div class="site-header__inner">
+      <button type="button" class="brand-logo" data-scroll-target="0" aria-label="ROSU Home">ROSU</button>
+
+      <nav class="main-nav" aria-label="Primary Navigation">
+        <button type="button" class="nav-link is-active" data-scroll-target="0" data-nav-stage="0">ABOUT</button>
+
+        <div class="nav-dropdown" id="services-dropdown">
+          <button
+            type="button"
+            class="nav-link nav-dropdown__trigger"
+            aria-expanded="false"
+            aria-controls="services-menu"
+          >
+            <span>SERVICES</span>
+            <svg class="icon-chevron" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+              <path d="M2.5 4.5L6 8L9.5 4.5" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </button>
+          <div class="nav-dropdown__menu" id="services-menu" hidden>
+            <button type="button" class="nav-dropdown__item" data-scroll-target="0.2">Find Your Solution</button>
+            <button type="button" class="nav-dropdown__item" data-scroll-target="0.4">Our Capabilities</button>
+            <button type="button" class="nav-dropdown__item nav-dropdown__item--divider" data-scroll-target="0.67" data-region="Hudson Valley">Hudson Valley</button>
+            <button type="button" class="nav-dropdown__item" data-scroll-target="0.67" data-region="New York High Rises">New York High Rises</button>
+            <button type="button" class="nav-dropdown__item" data-scroll-target="0.67" data-region="Central New York">Central New York</button>
+            <button type="button" class="nav-dropdown__item" data-scroll-target="0.67" data-region="Brooklyn &amp; Outer Boroughs">Brooklyn &amp; Outer Boroughs</button>
+          </div>
+        </div>
+
+        <button type="button" class="nav-link" data-scroll-target="0.4" data-nav-stage="2">OUR PROCESS</button>
+        <button type="button" class="nav-link" data-scroll-target="0.94" data-nav-stage="4">INSIGHTS</button>
+      </nav>
+
+      <div class="header-actions">
+        <button type="button" class="nav-link nav-link--portal" data-modal-open="portal-modal">
+          <span>CLIENT PORTAL</span>
+          <svg class="icon-arrow-tr" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+            <path d="M3.5 8.5L8.5 3.5M8.5 3.5H4.5M8.5 3.5V7.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </button>
+        <button type="button" class="btn-contact" data-modal-open="contact-modal">CONTACT</button>
+      </div>
+
+      <button
+        type="button"
+        class="mobile-menu-toggle"
+        id="mobile-menu-toggle"
+        aria-label="Toggle navigation menu"
+        aria-expanded="false"
+        aria-controls="mobile-drawer"
+      >
+        <span></span>
+        <span></span>
+      </button>
+    </div>
+
+    <div class="mobile-drawer" id="mobile-drawer" hidden>
+      <button type="button" class="mobile-drawer__link mobile-drawer__btn" data-scroll-target="0">ABOUT</button>
+      <button type="button" class="mobile-drawer__link mobile-drawer__btn" data-scroll-target="0.2">FIND YOUR SOLUTION</button>
+      <button type="button" class="mobile-drawer__link mobile-drawer__btn" data-scroll-target="0.4">OUR CAPABILITIES</button>
+      <button type="button" class="mobile-drawer__link mobile-drawer__btn" data-scroll-target="0.67">REGIONAL EXPERTISE</button>
+      <button type="button" class="mobile-drawer__link mobile-drawer__btn" data-scroll-target="0.94">INSIGHTS</button>
+      <button type="button" class="mobile-drawer__link mobile-drawer__btn" data-modal-open="portal-modal">CLIENT PORTAL ↗</button>
+      <button type="button" class="btn-contact mobile-drawer__cta" data-modal-open="contact-modal">CONTACT</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- ONE CONTINUOUS 5-CHAPTER SCROLL-CONTROLLED CINEMATIC TIMELINE -->
+    <div id="experience-timeline" class="experience-timeline">
+      <div class="cinema-viewport">
+        <!-- Persistent 3D Architectural Canvas Layer -->
+        <div class="cinema-stage" aria-hidden="true">
+          <canvas id="cinema-canvas"></canvas>
+          <div class="cinema-scrim cinema-scrim--left" id="scrim-left"></div>
+          <div class="cinema-scrim cinema-scrim--right" id="scrim-right"></div>
+          <div class="cinema-scrim cinema-scrim--regional" id="scrim-regional"></div>
+        </div>
+
+        <!-- Synchronized 5-Chapter UI Layer -->
+        <div class="stages-layer">
+          <!-- CHAPTER 1: HOMEPAGE HERO -->
+          <section
+            id="stage-hero"
+            class="cinema-stage-panel stage-hero is-interactive"
+            aria-label="Homepage Hero"
+          >
+            <div class="container stage-frame stage-frame--left">
+              <div class="stage-hero__content">
+                <div class="eyebrow eyebrow--left-rule stagger-item" data-stagger="0">
+                  <span class="eyebrow__rule"></span>
+                  <span class="eyebrow__text">PROPERTY VALUATION &bull; NEW YORK</span>
+                </div>
+
+                <h1 class="hero-title stagger-item" data-stagger="1">
+                  Understanding<br />
+                  property. Defining value.
+                </h1>
+
+                <p class="hero-description stagger-item" data-stagger="2">
+                  Professional appraisal solutions for residential, commercial and land properties across New York.
+                </p>
+
+                <div class="hero-actions stagger-item" data-stagger="3">
+                  <button type="button" class="btn-primary" data-scroll-target="0.67">
+                    <span>EXPLORE OUR SERVICES</span>
+                    <svg class="icon-arrow-tr" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+                      <path d="M3.5 8.5L8.5 3.5M8.5 3.5H4.5M8.5 3.5V7.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                  </button>
+                  <button type="button" class="btn-text-link" data-scroll-target="0.2">
+                    <span>DISCOVER ROSU</span>
+                    <svg class="icon-arrow-down" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+                      <path d="M6 2.5V9.5M6 9.5L3 6.5M6 9.5L9 6.5" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                  </button>
+                </div>
+
+                <ul class="trust-strip stagger-item" data-stagger="4" aria-label="Firm credentials">
+                  <li class="trust-item">
+                    <svg class="trust-item__icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                      <path d="M12 3L4.5 6.2V11.8C4.5 16.5 7.7 20.4 12 21.6C16.3 20.4 19.5 16.5 19.5 11.8V6.2L12 3Z" stroke="currentColor" stroke-width="1.25" stroke-linejoin="round" />
+                      <path d="M9 12.2L11 14.2L15.2 10" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                    <span>Independent<br />&amp; Objective</span>
+                  </li>
+                  <li class="trust-item">
+                    <svg class="trust-item__icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                      <path d="M4 20H20M6 20V7L12 4L18 7V20M9.5 10.5H10.5M13.5 10.5H14.5M9.5 14H10.5M13.5 14H14.5M11.5 20V17H12.5V20" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                    <span>Deep Market<br />Expertise</span>
+                  </li>
+                  <li class="trust-item">
+                    <svg class="trust-item__icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                      <circle cx="12" cy="9.5" r="5" stroke="currentColor" stroke-width="1.25" />
+                      <path d="M9.5 13.8L8.2 20.5L12 18.4L15.8 20.5L14.5 13.8" stroke="currentColor" stroke-width="1.25" stroke-linejoin="round" />
+                      <circle cx="12" cy="9.5" r="2" stroke="currentColor" stroke-width="1.2" />
+                    </svg>
+                    <span>Trusted by Clients<br />Across New York</span>
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </section>
+
+          <!-- CHAPTER 2: FIND YOUR SOLUTION -->
+          <section
+            id="stage-solution"
+            class="cinema-stage-panel stage-solution"
+            aria-labelledby="solution-heading"
+          >
+            <div class="container stage-frame stage-frame--left">
+              <div class="stage-solution__content">
+                <div class="eyebrow eyebrow--section stagger-item" data-stagger="0">
+                  <span class="eyebrow__text">02 &nbsp;/&nbsp; FIND YOUR SOLUTION</span>
+                  <span class="eyebrow__rule"></span>
+                </div>
+
+                <h2 id="solution-heading" class="section-heading stagger-item" data-stagger="1">
+                  Discover the Valuation<br />
+                  Solution for Your Needs.
+                </h2>
+
+                <p class="section-description stagger-item" data-stagger="2">
+                  Select from the choices below to uncover your best-fit solution.
+                </p>
+
+                <div class="selector-block">
+                  <h3 class="selector-block__prompt stagger-item" data-stagger="3">I am a...</h3>
+
+                  <div class="role-grid" role="group" aria-label="Select your role">
+                    <button type="button" class="role-card stagger-item" data-stagger="4" data-role="lender" aria-pressed="false">
+                      <svg class="role-card__icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                        <path d="M3 9.5L12 4.5L21 9.5H3Z" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round" />
+                        <path d="M5.5 9.5V18M9.8 9.5V18M14.2 9.5V18M18.5 9.5V18M3.5 18H20.5M2.5 20.5H21.5" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" />
+                      </svg>
+                      <span class="role-card__label">Lender</span>
+                    </button>
+
+                    <button type="button" class="role-card stagger-item" data-stagger="5" data-role="broker" aria-pressed="false">
+                      <svg class="role-card__icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                        <rect x="3.5" y="7" width="17" height="12.5" rx="1.8" stroke="currentColor" stroke-width="1.35" />
+                        <path d="M8.5 7V5.2C8.5 4.5 9 4 9.7 4H14.3C15 4 15.5 4.5 15.5 5.2V7M3.5 12H20.5M11 12V13.6H13V12" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" />
+                      </svg>
+                      <span class="role-card__label">Broker</span>
+                    </button>
+
+                    <button type="button" class="role-card stagger-item" data-stagger="6" data-role="appraiser" aria-pressed="false">
+                      <svg class="role-card__icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                        <circle cx="12" cy="9.5" r="5" stroke="currentColor" stroke-width="1.35" />
+                        <path d="M9.5 13.8L8.2 20.5L12 18.4L15.8 20.5L14.5 13.8" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round" />
+                        <circle cx="12" cy="9.5" r="1.8" stroke="currentColor" stroke-width="1.25" />
+                      </svg>
+                      <span class="role-card__label">Appraiser</span>
+                    </button>
+
+                    <button type="button" class="role-card role-card--row2-left stagger-item" data-stagger="7" data-role="homeowner" aria-pressed="false">
+                      <svg class="role-card__icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                        <path d="M4 10.5L12 4.5L20 10.5V19.5C20 20 19.6 20.5 19 20.5H5C4.4 20.5 4 20 4 19.5V10.5Z" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round" />
+                        <path d="M9.5 20.5V14.5H14.5V20.5" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round" />
+                      </svg>
+                      <span class="role-card__label">Homeowner</span>
+                    </button>
+
+                    <button type="button" class="role-card role-card--row2-right stagger-item" data-stagger="8" data-role="other" aria-pressed="false">
+                      <svg class="role-card__icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                        <rect x="4.5" y="4.5" width="6" height="6" rx="1" stroke="currentColor" stroke-width="1.35" />
+                        <rect x="13.5" y="4.5" width="6" height="6" rx="1" stroke="currentColor" stroke-width="1.35" />
+                        <rect x="4.5" y="13.5" width="6" height="6" rx="1" stroke="currentColor" stroke-width="1.35" />
+                        <rect x="13.5" y="13.5" width="6" height="6" rx="1" stroke="currentColor" stroke-width="1.35" />
+                      </svg>
+                      <span class="role-card__label">Other</span>
+                    </button>
+                  </div>
+
+                  <div class="solution-result" id="solution-result" hidden aria-live="polite">
+                    <div class="solution-result__content">
+                      <p class="solution-result__kicker" id="solution-kicker"></p>
+                      <p class="solution-result__text" id="solution-summary"></p>
+                    </div>
+                    <button type="button" class="btn-primary solution-result__cta" data-modal-open="contact-modal">
+                      <span>REQUEST APPRAISAL</span>
+                      <svg class="icon-arrow-tr" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+                        <path d="M3.5 8.5L8.5 3.5M8.5 3.5H4.5M8.5 3.5V7.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" />
+                      </svg>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- CHAPTER 3: OUR CAPABILITIES -->
+          <section
+            id="stage-capabilities"
+            class="cinema-stage-panel stage-capabilities"
+            aria-labelledby="capabilities-heading"
+          >
+            <div class="container stage-frame stage-frame--split">
+              <div class="capabilities-intro">
+                <div class="eyebrow eyebrow--section stagger-item" data-stagger="0">
+                  <span class="eyebrow__text">03 &nbsp;/&nbsp; OUR CAPABILITIES</span>
+                  <span class="eyebrow__rule"></span>
+                </div>
+
+                <h2 id="capabilities-heading" class="section-heading capabilities-heading stagger-item" data-stagger="1">
+                  Harnessing the<br />
+                  Power of Our <em>Team.</em>
+                </h2>
+
+                <p class="section-description capabilities-description stagger-item" data-stagger="2">
+                  We are a team of valuation experts, technologists and industry leaders delivering accurate, reliable and timely appraisal solutions across New York.
+                </p>
+
+                <button type="button" class="btn-primary btn-primary--compact stagger-item" data-stagger="3" data-modal-open="story-modal">
+                  <span>Read Our Story</span>
+                  <svg class="icon-arrow-tr" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+                    <path d="M3.5 8.5L8.5 3.5M8.5 3.5H4.5M8.5 3.5V7.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
+                </button>
+              </div>
+
+              <div class="capabilities-list">
+                <article class="capability-card stagger-item" data-stagger="4" tabindex="0">
+                  <div class="capability-card__icon-wrap" aria-hidden="true">
+                    <svg class="capability-card__icon" viewBox="0 0 28 28" fill="none">
+                      <circle cx="14" cy="10" r="3.2" stroke="currentColor" stroke-width="1.4" />
+                      <path d="M8.5 21C8.5 17.8 11 15.8 14 15.8C17 15.8 19.5 17.8 19.5 21" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" />
+                      <circle cx="7.5" cy="12" r="2.2" stroke="currentColor" stroke-width="1.3" />
+                      <path d="M4 20.5C4 18.4 5.5 17 7.5 17" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" />
+                      <circle cx="20.5" cy="12" r="2.2" stroke="currentColor" stroke-width="1.3" />
+                      <path d="M24 20.5C24 18.4 22.5 17 20.5 17" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" />
+                    </svg>
+                  </div>
+                  <div class="capability-card__body">
+                    <h3 class="capability-card__title">Our People</h3>
+                    <p class="capability-card__desc">
+                      A team of experienced appraisers and valuation professionals with deep New York market expertise.
+                    </p>
+                  </div>
+                  <span class="card-arrow" aria-hidden="true">&rarr;</span>
+                </article>
+
+                <article class="capability-card stagger-item" data-stagger="5" tabindex="0">
+                  <div class="capability-card__icon-wrap" aria-hidden="true">
+                    <svg class="capability-card__icon" viewBox="0 0 28 28" fill="none">
+                      <rect x="5" y="6.5" width="18" height="12.5" rx="1.6" stroke="currentColor" stroke-width="1.4" />
+                      <path d="M3 21.5H25" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" />
+                      <circle cx="14" cy="12.8" r="2.3" stroke="currentColor" stroke-width="1.3" />
+                      <path d="M14 9.2V10.2M14 15.4V16.4M10.4 12.8H11.4M16.6 12.8H17.6M11.5 10.3L12.2 11M15.8 14.6L16.5 15.3M16.5 10.3L15.8 11M12.2 14.6L11.5 15.3" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" />
+                    </svg>
+                  </div>
+                  <div class="capability-card__body">
+                    <h3 class="capability-card__title">Our Technology</h3>
+                    <p class="capability-card__desc">
+                      Advanced tools and automation that enhance accuracy, consistency and turnaround time.
+                    </p>
+                  </div>
+                  <span class="card-arrow" aria-hidden="true">&rarr;</span>
+                </article>
+
+                <article class="capability-card stagger-item" data-stagger="6" tabindex="0">
+                  <div class="capability-card__icon-wrap" aria-hidden="true">
+                    <svg class="capability-card__icon" viewBox="0 0 28 28" fill="none">
+                      <circle cx="8" cy="14" r="2.4" stroke="currentColor" stroke-width="1.4" />
+                      <circle cx="19.5" cy="8.5" r="2.4" stroke="currentColor" stroke-width="1.4" />
+                      <circle cx="19.5" cy="19.5" r="2.4" stroke="currentColor" stroke-width="1.4" />
+                      <path d="M10.2 12.9L17.3 9.6M10.2 15.1L17.3 18.4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" />
+                    </svg>
+                  </div>
+                  <div class="capability-card__body">
+                    <h3 class="capability-card__title">Our Process</h3>
+                    <p class="capability-card__desc">
+                      A streamlined, transparent valuation process from engagement to final report.
+                    </p>
+                  </div>
+                  <span class="card-arrow" aria-hidden="true">&rarr;</span>
+                </article>
+              </div>
+            </div>
+          </section>
+
+          <!-- CHAPTER 4: REGIONAL EXPERTISE -->
+          <section
+            id="stage-regional"
+            class="cinema-stage-panel stage-regional"
+            aria-labelledby="regional-heading"
+          >
+            <div class="container stage-frame stage-frame--regional">
+              <div class="regional-intro stagger-item" data-stagger="0">
+                <div class="eyebrow eyebrow--right-rule">
+                  <span class="eyebrow__text">OUR EXPERTISE</span>
+                  <span class="eyebrow__rule"></span>
+                </div>
+
+                <h2 id="regional-heading" class="section-heading regional-heading">
+                  Valuation across<br />
+                  New York.
+                </h2>
+
+                <p class="section-description regional-description">
+                  In-depth property valuation expertise across New York's key regions, from the Hudson Valley to Manhattan.
+                </p>
+              </div>
+
+              <div class="regional-grid stagger-item" data-stagger="0">
+                <article class="regional-card" data-region="Hudson Valley" tabindex="0">
+                  <div class="regional-card__media">
+                    <img
+                      src="assets/region-hudson-valley.jpg"
+                      class="regional-card__img regional-card__img--hudson"
+                      alt="Historic luxury estate overlooking the Hudson River with landscaped gardens and autumn hills"
+                    />
+                  </div>
+                  <div class="regional-card__body">
+                    <div class="regional-card__copy">
+                      <h3 class="regional-card__title">Hudson Valley</h3>
+                      <p class="regional-card__desc">Historic estates, residential communities and mixed-use properties.</p>
+                    </div>
+                    <span class="regional-card__arrow" aria-hidden="true">
+                      <svg viewBox="0 0 16 16" fill="none">
+                        <path d="M3 8H13M13 8L9 4M13 8L9 12" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" />
+                      </svg>
+                    </span>
+                  </div>
+                </article>
+
+                <article class="regional-card" data-region="Central New York" tabindex="0">
+                  <div class="regional-card__media">
+                    <img
+                      src="assets/region-central-ny.jpg"
+                      class="regional-card__img regional-card__img--central"
+                      alt="Grand neoclassical domed estate with landscaped grounds and arched stone bridge"
+                    />
+                  </div>
+                  <div class="regional-card__body">
+                    <div class="regional-card__copy">
+                      <h3 class="regional-card__title">Central New York</h3>
+                      <p class="regional-card__desc">Commercial, institutional and regional assets across the state.</p>
+                    </div>
+                    <span class="regional-card__arrow" aria-hidden="true">
+                      <svg viewBox="0 0 16 16" fill="none">
+                        <path d="M3 8H13M13 8L9 4M13 8L9 12" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" />
+                      </svg>
+                    </span>
+                  </div>
+                </article>
+
+                <article class="regional-card" data-region="New York High Rises" tabindex="0">
+                  <div class="regional-card__media">
+                    <img
+                      src="assets/region-ny-highrises.jpg"
+                      class="regional-card__img regional-card__img--highrises"
+                      alt="Manhattan skyline with One World Trade Center and waterfront skyscrapers"
+                    />
+                  </div>
+                  <div class="regional-card__body">
+                    <div class="regional-card__copy">
+                      <h3 class="regional-card__title">New York High Rises</h3>
+                      <p class="regional-card__desc">Office, residential and mixed-use towers across Manhattan.</p>
+                    </div>
+                    <span class="regional-card__arrow" aria-hidden="true">
+                      <svg viewBox="0 0 16 16" fill="none">
+                        <path d="M3 8H13M13 8L9 4M13 8L9 12" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" />
+                      </svg>
+                    </span>
+                  </div>
+                </article>
+
+                <article class="regional-card" data-region="Brooklyn &amp; Outer Boroughs" tabindex="0">
+                  <div class="regional-card__media">
+                    <img
+                      src="assets/region-brooklyn.jpg"
+                      class="regional-card__img regional-card__img--brooklyn"
+                      alt="Brooklyn brownstones, waterfront promenade, Brooklyn Bridge and Manhattan skyline"
+                    />
+                  </div>
+                  <div class="regional-card__body">
+                    <div class="regional-card__copy">
+                      <h3 class="regional-card__title">Brooklyn &amp; Outer Boroughs</h3>
+                      <p class="regional-card__desc">Commercial, residential and development properties across NYC's boroughs.</p>
+                    </div>
+                    <span class="regional-card__arrow" aria-hidden="true">
+                      <svg viewBox="0 0 16 16" fill="none">
+                        <path d="M3 8H13M13 8L9 4M13 8L9 12" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" />
+                      </svg>
+                    </span>
+                  </div>
+                </article>
+              </div>
+            </div>
+          </section>
+
+          <!-- CHAPTER 5: INSIGHTS / FIELD NOTES (FINAL CHAPTER) -->
+          <section
+            id="stage-insights"
+            class="cinema-stage-panel stage-insights"
+            aria-labelledby="insights-heading"
+          >
+            <div class="insights-backdrop" aria-hidden="true">
+              <img
+                src="assets/insights-backdrop.jpg"
+                alt=""
+                class="insights-backdrop__img"
+              />
+            </div>
+
+            <div class="insights-shell">
+              <div class="container insights-main">
+                <div class="insights-content">
+                  <div class="eyebrow eyebrow--section stagger-item" data-stagger="0">
+                    <span class="eyebrow__text">02 &nbsp;/&nbsp; ROSU FIELD NOTES</span>
+                    <span class="eyebrow__rule"></span>
+                  </div>
+
+                  <h2 id="insights-heading" class="field-notes-title stagger-item" data-stagger="1">
+                    FIELD<br />
+                    NOTES
+                  </h2>
+
+                  <h3 class="insights-article-title stagger-item" data-stagger="2">
+                    New York Market Insight:<br />
+                    Q4 Valuation Update
+                  </h3>
+
+                  <p class="insights-description stagger-item" data-stagger="3">
+                    Key appraisal trends, value movements and market factors shaping New York's residential and commercial property values.
+                  </p>
+
+                  <div class="insights-actions stagger-item" data-stagger="4">
+                    <button type="button" class="btn-primary btn-primary--insight" data-modal-open="insight-modal">
+                      <span>Explore the insight</span>
+                      <svg class="icon-arrow-tr" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+                        <path d="M3.5 8.5L8.5 3.5M8.5 3.5H4.5M8.5 3.5V7.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" />
+                      </svg>
+                    </button>
+                    <button type="button" class="btn-text-link btn-text-link--insight" data-modal-open="field-notes-modal">
+                      <span>View all field notes</span>
+                      <svg class="icon-arrow-down" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+                        <path d="M6 2.5V9.5M6 9.5L3 6.5M6 9.5L9 6.5" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" />
+                      </svg>
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="insights-strip-wrap stagger-item" data-stagger="5">
+                <div class="container">
+                  <div class="insights-strip">
+                    <div class="insights-strip__item">
+                      <svg class="insights-strip__icon" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+                        <path d="M5 22H23" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" />
+                        <path d="M7 22V17M11.5 22V14M16 22V15.5M20.5 22V11" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" />
+                        <path d="M6.5 13.5L12 9.5L16 11.5L21.5 6.5M21.5 6.5H18M21.5 6.5V10" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" />
+                      </svg>
+                      <div>
+                        <h4 class="insights-strip__title">Market Movement</h4>
+                        <p class="insights-strip__desc">Q4 value trends across key New York sectors.</p>
+                      </div>
+                    </div>
+
+                    <div class="insights-strip__item">
+                      <svg class="insights-strip__icon" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+                        <path d="M14 5L22 9.2L14 13.4L6 9.2L14 5Z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round" />
+                        <path d="M6 14L14 18.2L22 14" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" />
+                        <path d="M6 18.8L14 23L22 18.8" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" />
+                      </svg>
+                      <div>
+                        <h4 class="insights-strip__title">Appraisal Insight</h4>
+                        <p class="insights-strip__desc">What's influencing current property values.</p>
+                      </div>
+                    </div>
+
+                    <div class="insights-strip__item">
+                      <svg class="insights-strip__icon" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+                        <path d="M14 23.5C14 23.5 20.5 17.5 20.5 12C20.5 8.4 17.6 5.5 14 5.5C10.4 5.5 7.5 8.4 7.5 12C7.5 17.5 14 23.5 14 23.5Z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round" />
+                        <circle cx="14" cy="11.8" r="2.4" stroke="currentColor" stroke-width="1.3" />
+                      </svg>
+                      <div>
+                        <h4 class="insights-strip__title">NYC Focus</h4>
+                        <p class="insights-strip__desc">Neighborhood-level valuation perspective.</p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <!-- Subtle 5-Chapter Rail Indicator -->
+        <div class="chapter-rail" aria-hidden="true">
+          <div class="chapter-rail__track">
+            <div class="chapter-rail__fill" id="chapter-rail-fill"></div>
+          </div>
+          <div class="chapter-rail__dots">
+            <button type="button" class="chapter-dot is-active" data-scroll-target="0" tabindex="-1"></button>
+            <button type="button" class="chapter-dot" data-scroll-target="0.2" tabindex="-1"></button>
+            <button type="button" class="chapter-dot" data-scroll-target="0.4" tabindex="-1"></button>
+            <button type="button" class="chapter-dot" data-scroll-target="0.67" tabindex="-1"></button>
+            <button type="button" class="chapter-dot" data-scroll-target="0.94" tabindex="-1"></button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- 3D REGIONAL CARD-TO-ENVIRONMENT PORTAL OVERLAY -->
+  <div id="region-portal" class="region-portal" hidden aria-hidden="true">
+    <div class="region-portal__backdrop" id="portal-backdrop"></div>
+
+    <div class="region-portal__stage">
+      <div class="portal-card" id="portal-card">
+        <div class="portal-card__media" id="portal-media">
+          <img id="portal-image" class="portal-card__img" src="" alt="" />
+          <canvas id="portal-canvas" class="portal-card__canvas"></canvas>
+          <div class="portal-card__scrim" id="portal-scrim"></div>
+        </div>
+        <div class="portal-card__footer" id="portal-card-footer">
+          <div class="portal-card__copy">
+            <h3 class="regional-card__title" id="portal-card-title"></h3>
+            <p class="regional-card__desc" id="portal-card-desc"></p>
+          </div>
+          <span class="regional-card__arrow" aria-hidden="true">
+            <svg viewBox="0 0 16 16" fill="none">
+              <path d="M3 8H13M13 8L9 4M13 8L9 12" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <!-- PHASE 4: REGIONAL DESTINATION UI (70% MAIN PANEL + 30% RIGHT REGION CARDS) -->
+    <section class="region-detail" id="region-detail" aria-label="Selected Region Overview">
+      <div class="region-layout">
+        <div class="region-main-panel">
+          <div class="region-main-panel__hero">
+            <div class="region-hero-media" aria-hidden="true">
+              <img id="region-hero-img" class="region-hero-media__img" src="" alt="" />
+              <canvas id="region-hero-canvas" class="region-hero-media__canvas"></canvas>
+              <div class="region-hero-media__scrim"></div>
+            </div>
+
+            <div class="region-detail__main">
+              <div class="region-detail__content" id="region-detail-content">
+                <button type="button" class="region-back-btn region-stagger" id="region-back-btn" data-rstagger="0">
+                  <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                    <path d="M13 8H3M3 8L7 4M3 8L7 12" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
+                  <span>ALL REGIONS</span>
+                </button>
+
+                <p class="eyebrow__text region-detail__eyebrow region-stagger" data-rstagger="1">NEW YORK REGION</p>
+
+                <h2 class="region-detail__title region-stagger" id="region-detail-title" data-rstagger="2"></h2>
+
+                <p class="region-detail__desc region-stagger" id="region-detail-desc" data-rstagger="3"></p>
+
+                <div class="region-detail__actions region-stagger" data-rstagger="4">
+                  <button type="button" class="btn-primary" id="region-request-btn">
+                    <span>REQUEST A VALUATION</span>
+                    <svg class="icon-arrow-tr" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+                      <path d="M3.5 8.5L8.5 3.5M8.5 3.5H4.5M8.5 3.5V7.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                  </button>
+                  <button type="button" class="btn-outline-light" id="region-explore-btn">
+                    <span>EXPLORE PROPERTIES</span>
+                    <svg class="icon-arrow-down" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+                      <path d="M6 2.5V9.5M6 9.5L3 6.5M6 9.5L9 6.5" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="region-detail__bar region-stagger" data-rstagger="5">
+            <div class="region-tabs" role="tablist" aria-label="Regional market details">
+              <button type="button" class="region-tab is-active" role="tab" aria-selected="true" data-region-tab="overview">OVERVIEW</button>
+              <button type="button" class="region-tab" role="tab" aria-selected="false" data-region-tab="propertyTypes">PROPERTY TYPES</button>
+              <button type="button" class="region-tab" role="tab" aria-selected="false" data-region-tab="insights">MARKET INSIGHTS</button>
+              <button type="button" class="region-tab" role="tab" aria-selected="false" data-region-tab="valuations">RECENT VALUATIONS</button>
+            </div>
+
+            <div class="region-bar-grid">
+              <h3 class="region-bar-summary__title" id="region-market-heading"></h3>
+              <p class="region-bar-summary__text" id="region-market-copy"></p>
+
+              <div class="region-kpis">
+                <div class="region-kpi">
+                  <span class="region-kpi__val" id="region-kpi-1-val"></span>
+                  <span class="region-kpi__lbl" id="region-kpi-1-lbl"></span>
+                </div>
+                <div class="region-kpi">
+                  <span class="region-kpi__val" id="region-kpi-2-val"></span>
+                  <span class="region-kpi__lbl" id="region-kpi-2-lbl"></span>
+                </div>
+                <div class="region-kpi">
+                  <span class="region-kpi__val" id="region-kpi-3-val"></span>
+                  <span class="region-kpi__lbl" id="region-kpi-3-lbl"></span>
+                </div>
+              </div>
+
+              <div class="region-map-badge" aria-hidden="true">
+                <svg class="region-map-svg" viewBox="0 0 120 84" fill="none">
+                  <path d="M10 54L24 50L34 36L52 30L72 18L88 20L92 38L84 52L96 68L114 58L96 74L78 68L68 62L36 60L14 62Z" stroke="rgba(26,26,24,0.32)" stroke-width="1.2" fill="rgba(26,26,24,0.03)" />
+                  <path id="region-map-zone" d="" fill="rgba(201,168,122,0.62)" stroke="rgba(148,112,68,0.85)" stroke-width="1" />
+                  <line id="region-map-line" x1="81" y1="51" x2="112" y2="51" stroke="rgba(26,26,24,0.45)" stroke-width="1" />
+                  <circle id="region-map-dot" cx="81" cy="51" r="2.8" fill="#1a1a18" />
+                </svg>
+                <span class="region-map-badge__label" id="region-map-label"></span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <aside class="region-side-stack region-stagger" id="region-side-list" data-rstagger="4" aria-label="Other New York Regions"></aside>
+      </div>
+    </section>
+  </div>
+
+  <!-- CONTACT MODAL -->
+  <div class="modal-backdrop" id="contact-modal" hidden role="dialog" aria-modal="true" aria-labelledby="contact-modal-title">
+    <div class="modal-panel">
+      <button type="button" class="modal-close" data-modal-close aria-label="Close dialog">&times;</button>
+      <p class="eyebrow__text">NEW YORK VALUATION DESK</p>
+      <h2 id="contact-modal-title" class="modal-title">Request an Appraisal</h2>
+      <p class="modal-subtitle">Share your property details and a senior ROSU valuation director will respond within one business day.</p>
+      <form class="modal-form" id="contact-form">
+        <label class="form-field">
+          <span>Full Name</span>
+          <input type="text" name="name" required placeholder="Alex Morgan" />
+        </label>
+        <label class="form-field">
+          <span>Work Email</span>
+          <input type="email" name="email" required placeholder="name@institution.com" />
+        </label>
+        <label class="form-field">
+          <span>New York Market</span>
+          <select name="region" id="modal-region-select">
+            <option value="Hudson Valley">Hudson Valley</option>
+            <option value="New York High Rises">New York High Rises</option>
+            <option value="Central New York">Central New York</option>
+            <option value="Brooklyn &amp; Outer Boroughs">Brooklyn &amp; Outer Boroughs</option>
+          </select>
+        </label>
+        <label class="form-field">
+          <span>Notes / Property Details</span>
+          <textarea name="notes" rows="3" placeholder="Address, asset type, or valuation purpose"></textarea>
+        </label>
+        <button type="submit" class="btn-primary modal-submit">SUBMIT INQUIRY</button>
+      </form>
+      <p class="modal-status" id="contact-status" hidden></p>
+    </div>
+  </div>
+
+  <!-- CLIENT PORTAL MODAL -->
+  <div class="modal-backdrop" id="portal-modal" hidden role="dialog" aria-modal="true" aria-labelledby="portal-modal-title">
+    <div class="modal-panel">
+      <button type="button" class="modal-close" data-modal-close aria-label="Close dialog">&times;</button>
+      <p class="eyebrow__text">CLIENT PORTAL</p>
+      <h2 id="portal-modal-title" class="modal-title">ROSU Valuation Portal</h2>
+      <p class="modal-subtitle">Access active engagement milestones, USPAP-compliant reports, and New York market documentation.</p>
+      <form class="modal-form" id="portal-form">
+        <label class="form-field">
+          <span>Client Email</span>
+          <input type="email" required placeholder="client@firm.com" />
+        </label>
+        <label class="form-field">
+          <span>Engagement Reference</span>
+          <input type="text" required placeholder="NY-2026-0418" />
+        </label>
+        <button type="submit" class="btn-primary modal-submit">CONTINUE TO PORTAL</button>
+      </form>
+      <p class="modal-status" id="portal-status" hidden></p>
+    </div>
+  </div>
+
+  <!-- STORY MODAL -->
+  <div class="modal-backdrop" id="story-modal" hidden role="dialog" aria-modal="true" aria-labelledby="story-modal-title">
+    <div class="modal-panel">
+      <button type="button" class="modal-close" data-modal-close aria-label="Close dialog">&times;</button>
+      <p class="eyebrow__text">03 &nbsp;/&nbsp; OUR STORY</p>
+      <h2 id="story-modal-title" class="modal-title">Built for New York Clarity</h2>
+      <p class="modal-subtitle">
+        ROSU unites MAI-designated valuation specialists, quantitative market analysts, and purpose-built workflow infrastructure to deliver independent, defensible appraisals across all five boroughs and New York State.
+      </p>
+      <button type="button" class="btn-primary" data-modal-close>CLOSE</button>
+    </div>
+  </div>
+
+  <!-- Q4 INSIGHT MODAL -->
+  <div class="modal-backdrop" id="insight-modal" hidden role="dialog" aria-modal="true" aria-labelledby="insight-modal-title">
+    <div class="modal-panel">
+      <button type="button" class="modal-close" data-modal-close aria-label="Close dialog">&times;</button>
+      <p class="eyebrow__text">02 &nbsp;/&nbsp; ROSU FIELD NOTES</p>
+      <h2 id="insight-modal-title" class="modal-title">Q4 Valuation Update</h2>
+      <p class="modal-subtitle">
+        Manhattan prime residential co-ops and boutique mixed-use corridors in Brooklyn showed firmer capitalization compression in Q4, while Hudson Valley estates and Central New York institutional assets continued outperforming five-year baseline absorption.
+      </p>
+      <button type="button" class="btn-primary" data-modal-open="contact-modal">REQUEST FULL REPORT</button>
+    </div>
+  </div>
+
+  <!-- ALL FIELD NOTES MODAL -->
+  <div class="modal-backdrop" id="field-notes-modal" hidden role="dialog" aria-modal="true" aria-labelledby="field-notes-modal-title">
+    <div class="modal-panel">
+      <button type="button" class="modal-close" data-modal-close aria-label="Close dialog">&times;</button>
+      <p class="eyebrow__text">ROSU ARCHIVE</p>
+      <h2 id="field-notes-modal-title" class="modal-title">Field Notes Index</h2>
+      <p class="modal-subtitle">
+        • Q4 Valuation Update — New York Residential &amp; Commercial<br />
+        • Hudson Valley Estate Liquidity &amp; Waterfront Premiums<br />
+        • Outer Borough Multifamily Cap Rate Benchmark<br />
+        • Central New York Institutional &amp; Infrastructure Corridors
+      </p>
+      <button type="button" class="btn-primary" data-modal-close>CLOSE</button>
+    </div>
+  </div>
+
+  <script src="app.js?v=22" defer></script>
+</body>
+</html>
