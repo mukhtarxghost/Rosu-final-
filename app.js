@@ -18,18 +18,19 @@
   const BG_COLOR = '#f3f3f1';
 
   // Damping & rendering tuning
-  const SMOOTHING_LAMBDA = 16;
-  const SNAP_EPSILON = 0.00004;
+  const SMOOTHING_LAMBDA = 18;
+  const SNAP_EPSILON = 0.00003;
   const BLEND_THRESHOLD = 0.02;
   const MAX_CANVAS_DPR = 1.5;
 
-  // Intelligent preloading & direction-biased bounded caches
+  // Intelligent preloading & memory-tiered bounded caches
+  const HIGH_MEM_DEVICE = !navigator.deviceMemory || navigator.deviceMemory >= 8;
   const MAX_FETCH_CONCURRENCY = 8;
-  const MAX_DECODE_CONCURRENCY = 4;
-  const DECODE_WINDOW_FORWARD = 72;
-  const DECODE_WINDOW_TRAIL = 26;
-  const MAX_DECODED_BITMAPS = 112;
-  const MAX_CACHED_BLOBS = 380;
+  const MAX_DECODE_CONCURRENCY = 3;
+  const DECODE_WINDOW_FORWARD = HIGH_MEM_DEVICE ? 84 : 60;
+  const DECODE_WINDOW_TRAIL = HIGH_MEM_DEVICE ? 36 : 24;
+  const MAX_DECODED_BITMAPS = HIGH_MEM_DEVICE ? 168 : 112;
+  const MAX_CACHED_BLOBS = HIGH_MEM_DEVICE ? TOTAL_FRAMES : 640;
 
   const timelineEl = document.getElementById('experience-timeline');
   const siteHeader = document.getElementById('site-header');
@@ -139,6 +140,8 @@
   let cachedScrollable = 1;
   let lastPumpCenter = -999;
   let lastPumpDir = 0;
+  let lastDrawnFrameIdx = -1;
+  let globalSkeletonBuilt = false;
   let lastIsScrolled = false;
   let lastDominantIdx = -1;
   let lastScrimLeft = -1;
@@ -192,9 +195,9 @@
       const b = CAMERA_KEYFRAMES[i + 1];
       if (p <= b.p) {
         if (a.f === b.f || b.p === a.p) return a.f;
-        const t = a.hold
-          ? clamp((p - a.p) / (b.p - a.p), 0, 1)
-          : smoothstep(a.p, b.p, p);
+        const lin = clamp((p - a.p) / (b.p - a.p), 0, 1);
+        // Blend linear with smoothstep on transitions so wheel motion responds on frame 1 without dead zones
+        const t = a.hold ? lin : lin * 0.65 + lin * lin * (3 - 2 * lin) * 0.35;
         return a.f + (b.f - a.f) * t;
       }
     }
@@ -205,7 +208,7 @@
     return Math.round(progressToFrame(targetProgress));
   }
 
-  function buildPriorityIndices(centerIndex, radiusBack, radiusAhead, includeAll) {
+  function buildPriorityIndices(centerIndex, radiusBack, radiusAhead, includeAll, isFetchPass) {
     const seen = new Uint8Array(TOTAL_FRAMES);
     const result = [];
 
@@ -216,21 +219,48 @@
       }
     };
 
-    const maxRadius = Math.max(radiusBack, radiusAhead);
+    // Tier 1: Exact center + immediate neighbors in direction of travel
     push(centerIndex);
-    for (let offset = 1; offset <= maxRadius; offset++) {
-      if (offset <= radiusAhead) push(centerIndex + offset);
-      if (offset <= radiusBack) push(centerIndex - offset);
+    const dir = scrollDirection >= 0 ? 1 : -1;
+    for (let i = 1; i <= 4; i++) {
+      push(centerIndex + dir * i);
+      push(centerIndex - dir * i);
     }
 
-    if (includeAll) {
-      for (let i = SEQ2_START - 5; i <= SEQ2_START + 15; i++) push(i);
-      for (let i = SEQ6_START - 5; i <= SEQ6_START + 15; i++) push(i);
-      for (let i = SEQ7_START - 5; i <= SEQ7_START + 15; i++) push(i);
+    // Tier 2: Progressive stride-4 skeleton ahead & behind so rapid scrubs never hit barren gaps
+    const maxRadius = Math.max(radiusBack, radiusAhead);
+    for (let offset = 6; offset <= maxRadius; offset += 4) {
+      if (dir > 0) {
+        if (offset <= radiusAhead) push(centerIndex + offset);
+        if (offset <= radiusBack) push(centerIndex - offset);
+      } else {
+        if (offset <= radiusBack) push(centerIndex - offset);
+        if (offset <= radiusAhead) push(centerIndex + offset);
+      }
+    }
 
+    // Tier 3: Tight infill inside active neighborhood
+    for (let offset = 5; offset <= maxRadius; offset++) {
+      if (dir > 0) {
+        if (offset <= radiusAhead) push(centerIndex + offset);
+        if (offset <= radiusBack) push(centerIndex - offset);
+      } else {
+        if (offset <= radiusBack) push(centerIndex - offset);
+        if (offset <= radiusAhead) push(centerIndex + offset);
+      }
+    }
+
+    // Tier 4: Keep sparse global scrub skeleton across ALL chapters so jumps & reverse never freeze
+    for (let i = 0; i < TOTAL_FRAMES; i += 16) push(i);
+    if (isFetchPass && includeAll) {
+      for (let i = SEQ2_START - 4; i <= SEQ2_START + 8; i++) push(i);
+      for (let i = SEQ6_START - 4; i <= SEQ6_START + 8; i++) push(i);
+      for (let i = SEQ7_START - 4; i <= SEQ7_START + 8; i++) push(i);
+      for (let i = 0; i < SEQ1_COUNT; i += 2) push(i);
       for (let i = 0; i < SEQ1_COUNT; i++) push(i);
-      for (let i = SEQ2_START; i < TOTAL_FRAMES; i += 10) push(i);
+      for (let i = SEQ2_START; i < TOTAL_FRAMES; i += 8) push(i);
       push(TOTAL_FRAMES - 1);
+      for (let i = SEQ2_START; i < TOTAL_FRAMES; i += 4) push(i);
       for (let i = SEQ2_START; i < TOTAL_FRAMES; i++) push(i);
     }
 
@@ -239,6 +269,7 @@
 
   function isProtectedFrame(idx, centerIndex, displayedCenter) {
     return (
+      idx % 16 === 0 ||
       idx === 0 ||
       idx === SEQ2_START - 1 ||
       idx === SEQ2_START ||
@@ -247,8 +278,8 @@
       idx === SEQ7_START - 1 ||
       idx === SEQ7_START ||
       idx === TOTAL_FRAMES - 1 ||
-      Math.abs(idx - centerIndex) <= 20 ||
-      Math.abs(idx - displayedCenter) <= 10
+      Math.abs(idx - centerIndex) <= 22 ||
+      Math.abs(idx - displayedCenter) <= 12
     );
   }
 
@@ -311,6 +342,15 @@
     }
   }
 
+  const BITMAP_OPTS = { premultiplyAlpha: 'none', colorSpaceConversion: 'none' };
+
+  function decodeBlobFast(blob) {
+    if (typeof createImageBitmap !== 'function') {
+      return loadFallbackImage(blob);
+    }
+    return createImageBitmap(blob, BITMAP_OPTS).catch(() => createImageBitmap(blob));
+  }
+
   async function decodeFrame(index) {
     if (bitmaps.has(index) || decoding.has(index)) return;
     const blob = blobs.get(index);
@@ -320,16 +360,15 @@
     activeDecodes++;
 
     try {
-      const bmp =
-        typeof createImageBitmap === 'function'
-          ? await createImageBitmap(blob)
-          : await loadFallbackImage(blob);
-
+      const bmp = await decodeBlobFast(blob);
       bitmaps.set(index, bmp);
       evictFarBitmaps(getActiveCenterIndex());
 
       const displayedCenter = Math.round(progressToFrame(currentProgress));
-      if (Math.abs(index - displayedCenter) <= 3 || !lastRenderKey) {
+      const improvedNearest =
+        lastDrawnFrameIdx < 0 ||
+        Math.abs(index - displayedCenter) < Math.abs(lastDrawnFrameIdx - displayedCenter);
+      if (improvedNearest || Math.abs(index - displayedCenter) <= 5 || !lastRenderKey) {
         needsDraw = true;
         scheduleTick();
       }
@@ -369,6 +408,11 @@
       if (!response.ok) return;
       blobs.set(index, await response.blob());
       evictFarBlobs(getActiveCenterIndex());
+      // Queue immediate decode when close to viewport before next pump
+      const center = getActiveCenterIndex();
+      if (Math.abs(index - center) <= 14 && activeDecodes < MAX_DECODE_CONCURRENCY) {
+        decodeFrame(index);
+      }
     } catch (_) {
       // Retried on subsequent queue pumps if needed
     } finally {
@@ -384,7 +428,7 @@
     const backWin = scrollDirection >= 0 ? DECODE_WINDOW_TRAIL : DECODE_WINDOW_FORWARD;
 
     if (activeDecodes < MAX_DECODE_CONCURRENCY) {
-      const decodeOrder = buildPriorityIndices(center, backWin, aheadWin, false);
+      const decodeOrder = buildPriorityIndices(center, backWin, aheadWin, false, false);
       for (const idx of decodeOrder) {
         if (activeDecodes >= MAX_DECODE_CONCURRENCY) break;
         if (blobs.has(idx) && !bitmaps.has(idx) && !decoding.has(idx)) {
@@ -393,15 +437,17 @@
       }
     }
 
-    if (activeFetches < MAX_FETCH_CONCURRENCY) {
+    if (activeFetches < MAX_FETCH_CONCURRENCY && blobs.size < TOTAL_FRAMES) {
       const cacheFull = blobs.size >= MAX_CACHED_BLOBS;
-      const fetchBack = scrollDirection >= 0 ? (cacheFull ? 40 : 28) : (cacheFull ? 105 : 85);
-      const fetchAhead = scrollDirection >= 0 ? (cacheFull ? 105 : 85) : (cacheFull ? 40 : 28);
+      const includeAll = !cacheFull;
+      const fetchBack = scrollDirection >= 0 ? 44 : 120;
+      const fetchAhead = scrollDirection >= 0 ? 120 : 44;
       const fetchOrder = buildPriorityIndices(
         center,
         fetchBack,
         fetchAhead,
-        !cacheFull
+        includeAll,
+        true
       );
       for (const idx of fetchOrder) {
         if (activeFetches >= MAX_FETCH_CONCURRENCY) break;
@@ -410,6 +456,25 @@
         }
       }
     }
+  }
+
+  function findNearestBracket(framePos, maxDist) {
+    const floorIdx = Math.floor(framePos);
+    const ceilIdx = Math.min(TOTAL_FRAMES - 1, floorIdx + 1);
+    let leftIdx = -1;
+    let rightIdx = -1;
+
+    for (let d = 0; d <= maxDist; d++) {
+      if (leftIdx < 0 && floorIdx - d >= 0 && bitmaps.has(floorIdx - d)) {
+        leftIdx = floorIdx - d;
+      }
+      if (rightIdx < 0 && ceilIdx + d < TOTAL_FRAMES && bitmaps.has(ceilIdx + d)) {
+        rightIdx = ceilIdx + d;
+      }
+      if (leftIdx >= 0 && rightIdx >= 0) break;
+    }
+
+    return { leftIdx, rightIdx };
   }
 
   function findNearestBitmap(targetIdx) {
@@ -479,7 +544,7 @@
     const rect = getDrawRect(w, h);
 
     if (exactLower && exactUpper && lowerIdx !== upperIdx && blend > BLEND_THRESHOLD) {
-      const blendStep = Math.round(blend * 255);
+      const blendStep = Math.round(blend * 32);
       const key = `${lowerIdx}:${upperIdx}:${blendStep}:${w}x${h}`;
       if (!needsDraw && key === lastRenderKey) return;
 
@@ -490,13 +555,43 @@
 
       ctx.globalAlpha = 1;
       drawBitmap(exactLower, w, h, rect);
-      ctx.globalAlpha = blend;
+      ctx.globalAlpha = blendStep / 32;
       drawBitmap(exactUpper, w, h, rect);
       ctx.globalAlpha = 1;
 
+      lastDrawnFrameIdx = lowerIdx;
       lastRenderKey = key;
       needsDraw = false;
       return;
+    }
+
+    if (!exactLower && !exactUpper) {
+      const bracket = findNearestBracket(framePos, 10);
+      if (bracket.leftIdx >= 0 && bracket.rightIdx > bracket.leftIdx) {
+        const span = bracket.rightIdx - bracket.leftIdx;
+        const bBlend = clamp((framePos - bracket.leftIdx) / span, 0, 1);
+        const blendStep = Math.round(bBlend * 32);
+        const key = `${bracket.leftIdx}:${bracket.rightIdx}:${blendStep}:${w}x${h}`;
+        if (!needsDraw && key === lastRenderKey) return;
+
+        if (rect.dy > 0) {
+          ctx.fillStyle = BG_COLOR;
+          ctx.fillRect(0, 0, w, h);
+        }
+
+        ctx.globalAlpha = 1;
+        drawBitmap(bitmaps.get(bracket.leftIdx), w, h, rect);
+        if (blendStep > 0) {
+          ctx.globalAlpha = blendStep / 32;
+          drawBitmap(bitmaps.get(bracket.rightIdx), w, h, rect);
+          ctx.globalAlpha = 1;
+        }
+
+        lastDrawnFrameIdx = Math.round(framePos);
+        lastRenderKey = key;
+        needsDraw = false;
+        return;
+      }
     }
 
     const base = exactLower
@@ -516,6 +611,7 @@
     ctx.globalAlpha = 1;
     drawBitmap(base.bmp, w, h, rect);
 
+    lastDrawnFrameIdx = base.idx;
     lastRenderKey = key;
     needsDraw = false;
   }

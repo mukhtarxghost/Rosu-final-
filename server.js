@@ -1,6 +1,7 @@
 const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
+const zlib = require('node:zlib');
 
 const HOST = process.env.HOST || '0.0.0.0';
 const PORT = Number(process.env.PORT) || 4173;
@@ -17,6 +18,15 @@ const MIME_TYPES = {
   '.svg': 'image/svg+xml',
   '.json': 'application/json; charset=utf-8',
   '.mp4': 'video/mp4',
+};
+
+const COMPRESSIBLE_EXTS = new Set(['.html', '.css', '.js', '.svg', '.json']);
+
+const SECURITY_HEADERS = {
+  'Strict-Transport-Security': 'max-age=31536000; includeSubDomains',
+  'X-Content-Type-Options': 'nosniff',
+  'Referrer-Policy': 'strict-origin-when-cross-origin',
+  'Content-Security-Policy': 'upgrade-insecure-requests',
 };
 
 const server = http.createServer((req, res) => {
@@ -55,12 +65,39 @@ const server = http.createServer((req, res) => {
       resolvedPath.includes(`${path.sep}frames_seq7${path.sep}`) ||
       resolvedPath.includes(`${path.sep}assets${path.sep}`);
 
+    const cacheHeader = isImmutableAsset
+      ? 'public, max-age=31536000, immutable'
+      : 'no-store, no-cache, must-revalidate';
+
+    const acceptEncoding = String(req.headers['accept-encoding'] || '');
+    const canGzip = COMPRESSIBLE_EXTS.has(ext) && acceptEncoding.includes('gzip');
+
+    if (canGzip) {
+      res.writeHead(200, {
+        ...SECURITY_HEADERS,
+        'Content-Type': contentType,
+        'Content-Encoding': 'gzip',
+        Vary: 'Accept-Encoding',
+        'Cache-Control': cacheHeader,
+      });
+
+      const stream = fs.createReadStream(resolvedPath);
+      const gzip = zlib.createGzip({ level: 6 });
+      stream.on('error', () => {
+        if (!res.headersSent) {
+          res.writeHead(500, { 'Content-Type': 'text/plain; charset=utf-8' });
+        }
+        res.end();
+      });
+      stream.pipe(gzip).pipe(res);
+      return;
+    }
+
     res.writeHead(200, {
+      ...SECURITY_HEADERS,
       'Content-Type': contentType,
       'Content-Length': stats.size,
-      'Cache-Control': isImmutableAsset
-        ? 'public, max-age=86400'
-        : 'no-store, no-cache, must-revalidate',
+      'Cache-Control': cacheHeader,
     });
 
     const stream = fs.createReadStream(resolvedPath, { highWaterMark: 262144 });
