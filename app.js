@@ -28,7 +28,7 @@
   // Intelligent preloading & memory-tiered bounded caches
   const HIGH_MEM_DEVICE = !navigator.deviceMemory || navigator.deviceMemory >= 8;
   const MAX_FETCH_CONCURRENCY = 8;
-  const MAX_DECODE_CONCURRENCY = 3;
+  const MAX_DECODE_CONCURRENCY = HIGH_MEM_DEVICE ? 4 : 3;
   const DECODE_WINDOW_FORWARD = HIGH_MEM_DEVICE ? 84 : 60;
   const DECODE_WINDOW_TRAIL = HIGH_MEM_DEVICE ? 36 : 24;
   // A 1280x720 decoded RGBA frame can occupy ~3.5 MiB. Keep the decoded
@@ -122,13 +122,13 @@
       `frames/frame_${String(i + 1).padStart(4, '0')}.webp`
     ),
     ...Array.from({ length: SEQ2_COUNT }, (_, i) =>
-      `frames_seq2/ezgif-frame-${String(i + 1).padStart(3, '0')}.png`
+      `frames_seq2/optimized/frame-${String(i + 1).padStart(3, '0')}.webp`
     ),
     ...Array.from({ length: SEQ6_COUNT }, (_, i) =>
-      `frames_seq6/ezgif-frame-${String(i + 1).padStart(3, '0')}.png`
+      `frames_seq6/optimized/frame-${String(i + 1).padStart(3, '0')}.webp`
     ),
     ...Array.from({ length: SEQ7_COUNT }, (_, i) =>
-      `frames_seq7/ezgif-frame-${String(i + 1).padStart(3, '0')}.png`
+      `frames_seq7/optimized/frame-${String(i + 1).padStart(3, '0')}.webp`
     ),
   ];
 
@@ -1015,9 +1015,9 @@
         heroDesc:
           'Institutional valuation precision for Manhattan office towers, luxury condominiums and vertical mixed-use assets across the skyline.',
         sequence: {
-          prefix: 'frames_seq7/ezgif-frame-',
+          prefix: 'frames_seq7/optimized/frame-',
           pad: 3,
-          ext: 'png',
+          ext: 'webp',
           start: 115,
           end: 238,
           cropY: 10,
@@ -1105,9 +1105,9 @@
         heroDesc:
           'Neighborhood-level valuation depth across Brooklyn brownstones, waterfront developments, Brooklyn Bridge corridors and outer-borough portfolios.',
         sequence: {
-          prefix: 'frames_seq2/ezgif-frame-',
+          prefix: 'frames_seq2/optimized/frame-',
           pad: 3,
-          ext: 'png',
+          ext: 'webp',
           start: 105,
           end: 238,
           cropY: 10,
