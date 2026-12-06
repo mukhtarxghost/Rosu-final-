@@ -18,7 +18,9 @@
   const BG_COLOR = '#f3f3f1';
 
   // Damping & rendering tuning
-  const SMOOTHING_LAMBDA = 18;
+  // Keep native wheel/trackpad scrolling responsive while letting the canvas
+  // absorb small event-to-frame timing differences (about 33 ms time constant).
+  const SMOOTHING_LAMBDA = 30;
   const SNAP_EPSILON = 0.00003;
   const BLEND_THRESHOLD = 0.02;
   const MAX_CANVAS_DPR = 1.5;
@@ -29,14 +31,19 @@
   const MAX_DECODE_CONCURRENCY = 3;
   const DECODE_WINDOW_FORWARD = HIGH_MEM_DEVICE ? 84 : 60;
   const DECODE_WINDOW_TRAIL = HIGH_MEM_DEVICE ? 36 : 24;
-  const MAX_DECODED_BITMAPS = HIGH_MEM_DEVICE ? 168 : 112;
-  const MAX_CACHED_BLOBS = HIGH_MEM_DEVICE ? TOTAL_FRAMES : 640;
+  // A 1280x720 decoded RGBA frame can occupy ~3.5 MiB. Keep the decoded
+  // working set deliberately small; encoded blobs are cheaper but still bounded.
+  const MAX_DECODED_BITMAPS = HIGH_MEM_DEVICE ? 56 : 36;
+  const MAX_CACHED_BLOBS = HIGH_MEM_DEVICE ? 256 : 160;
 
   const timelineEl = document.getElementById('experience-timeline');
   const siteHeader = document.getElementById('site-header');
   const canvas = document.getElementById('cinema-canvas');
   const stageContainer = canvas.parentElement;
   const ctx = canvas.getContext('2d', { alpha: false });
+  const { gsap, ScrollTrigger } = window;
+
+  gsap.registerPlugin(ScrollTrigger);
 
   const scrimLeft = document.getElementById('scrim-left');
   const scrimRight = document.getElementById('scrim-right');
@@ -136,8 +143,7 @@
   let targetProgress = 0;
   let currentProgress = 0;
   let scrollDirection = 1;
-  let cachedTimelineTop = 0;
-  let cachedScrollable = 1;
+  let timelineTrigger = null;
   let lastPumpCenter = -999;
   let lastPumpDir = 0;
   let lastDrawnFrameIdx = -1;
@@ -151,6 +157,7 @@
   let rafId = null;
   let lastTimestamp = 0;
   let needsDraw = true;
+  let cachedDrawRect = null;
   let lastRenderKey = '';
   let lastUiKey = '';
 
@@ -164,28 +171,51 @@
     return t * t * (3 - 2 * t);
   }
 
-  function updateLayoutCache() {
-    const vh = document.documentElement.clientHeight || window.innerHeight;
-    cachedScrollable = Math.max(0, timelineEl.offsetHeight - vh);
-    const rect = timelineEl.getBoundingClientRect();
-    cachedTimelineTop = rect.top + (window.scrollY || window.pageYOffset || 0);
-  }
-
-  function getScrollableDistance() {
-    if (cachedScrollable <= 1) updateLayoutCache();
-    return cachedScrollable;
-  }
-
   function getScrollProgress() {
-    if (cachedScrollable <= 0) return 0;
-    const scrollY = window.scrollY || window.pageYOffset || 0;
-    return clamp((scrollY - cachedTimelineTop) / cachedScrollable, 0, 1);
+    return timelineTrigger ? timelineTrigger.progress : 0;
   }
 
   function scrollToProgress(progress) {
-    const scrollable = getScrollableDistance();
-    const targetTop = Math.round(cachedTimelineTop + clamp(progress, 0, 1) * scrollable);
+    if (!timelineTrigger) return;
+    const targetTop = Math.round(
+      timelineTrigger.start + clamp(progress, 0, 1) * (timelineTrigger.end - timelineTrigger.start)
+    );
     window.scrollTo({ top: targetTop, behavior: 'smooth' });
+  }
+
+  function syncTimelineProgress(progress, updateDirection = true) {
+    const nextProgress = clamp(progress, 0, 1);
+    const delta = nextProgress - targetProgress;
+    if (updateDirection && Math.abs(delta) > 0.0001) {
+      scrollDirection = delta > 0 ? 1 : -1;
+    }
+    targetProgress = nextProgress;
+
+    const center = getActiveCenterIndex();
+    if (Math.abs(center - lastPumpCenter) >= 2 || scrollDirection !== lastPumpDir) {
+      lastPumpCenter = center;
+      lastPumpDir = scrollDirection;
+      pumpQueues();
+    }
+    scheduleTick();
+  }
+
+  function createTimelineTrigger() {
+    timelineTrigger = ScrollTrigger.create({
+      trigger: timelineEl,
+      start: 'top top',
+      end: 'bottom bottom',
+      pin: timelineEl.querySelector('.cinema-viewport'),
+      pinSpacing: false,
+      anticipatePin: 1,
+      invalidateOnRefresh: true,
+      onUpdate: (self) => {
+        if (self.direction) scrollDirection = self.direction;
+        syncTimelineProgress(self.progress, false);
+      },
+      onRefresh: (self) => syncTimelineProgress(self.progress, false),
+    });
+    ScrollTrigger.refresh();
   }
 
   function progressToFrame(progress) {
@@ -208,7 +238,7 @@
     return Math.round(progressToFrame(targetProgress));
   }
 
-  function buildPriorityIndices(centerIndex, radiusBack, radiusAhead, includeAll, isFetchPass) {
+  function buildPriorityIndices(centerIndex, radiusBack, radiusAhead) {
     const seen = new Uint8Array(TOTAL_FRAMES);
     const result = [];
 
@@ -250,26 +280,13 @@
       }
     }
 
-    // Tier 4: Keep sparse global scrub skeleton across ALL chapters so jumps & reverse never freeze
+    // Tier 4: Keep a sparse global skeleton for chapter jumps and reverse playback.
     for (let i = 0; i < TOTAL_FRAMES; i += 16) push(i);
-    if (isFetchPass && includeAll) {
-      for (let i = SEQ2_START - 4; i <= SEQ2_START + 8; i++) push(i);
-      for (let i = SEQ6_START - 4; i <= SEQ6_START + 8; i++) push(i);
-      for (let i = SEQ7_START - 4; i <= SEQ7_START + 8; i++) push(i);
-      for (let i = 0; i < SEQ1_COUNT; i += 2) push(i);
-      for (let i = 0; i < SEQ1_COUNT; i++) push(i);
-      for (let i = SEQ2_START; i < TOTAL_FRAMES; i += 8) push(i);
-      push(TOTAL_FRAMES - 1);
-      for (let i = SEQ2_START; i < TOTAL_FRAMES; i += 4) push(i);
-      for (let i = SEQ2_START; i < TOTAL_FRAMES; i++) push(i);
-    }
-
     return result;
   }
 
   function isProtectedFrame(idx, centerIndex, displayedCenter) {
     return (
-      idx % 16 === 0 ||
       idx === 0 ||
       idx === SEQ2_START - 1 ||
       idx === SEQ2_START ||
@@ -278,8 +295,8 @@
       idx === SEQ7_START - 1 ||
       idx === SEQ7_START ||
       idx === TOTAL_FRAMES - 1 ||
-      Math.abs(idx - centerIndex) <= 22 ||
-      Math.abs(idx - displayedCenter) <= 12
+      Math.abs(idx - centerIndex) <= (HIGH_MEM_DEVICE ? 12 : 8) ||
+      Math.abs(idx - displayedCenter) <= (HIGH_MEM_DEVICE ? 6 : 4)
     );
   }
 
@@ -331,11 +348,7 @@
     let remainingOverflow = blobs.size - MAX_CACHED_BLOBS;
     for (const idx of blobs.keys()) {
       if (remainingOverflow <= 0) break;
-      if (
-        idx >= SEQ2_START &&
-        !isProtectedFrame(idx, centerIndex, displayedCenter) &&
-        Math.abs(idx - centerIndex) > 135
-      ) {
+      if (!isProtectedFrame(idx, centerIndex, displayedCenter) && Math.abs(idx - centerIndex) > 135) {
         blobs.delete(idx);
         remainingOverflow--;
       }
@@ -428,7 +441,7 @@
     const backWin = scrollDirection >= 0 ? DECODE_WINDOW_TRAIL : DECODE_WINDOW_FORWARD;
 
     if (activeDecodes < MAX_DECODE_CONCURRENCY) {
-      const decodeOrder = buildPriorityIndices(center, backWin, aheadWin, false, false);
+      const decodeOrder = buildPriorityIndices(center, backWin, aheadWin);
       for (const idx of decodeOrder) {
         if (activeDecodes >= MAX_DECODE_CONCURRENCY) break;
         if (blobs.has(idx) && !bitmaps.has(idx) && !decoding.has(idx)) {
@@ -438,17 +451,11 @@
     }
 
     if (activeFetches < MAX_FETCH_CONCURRENCY && blobs.size < TOTAL_FRAMES) {
-      const cacheFull = blobs.size >= MAX_CACHED_BLOBS;
-      const includeAll = !cacheFull;
       const fetchBack = scrollDirection >= 0 ? 44 : 120;
       const fetchAhead = scrollDirection >= 0 ? 120 : 44;
-      const fetchOrder = buildPriorityIndices(
-        center,
-        fetchBack,
-        fetchAhead,
-        includeAll,
-        true
-      );
+      const fetchOrder = buildPriorityIndices(center, fetchBack, fetchAhead);
+      // Fill the nearby window first. The global skeleton is already included
+      // by the priority builder; never append the whole sequence as a backlog.
       for (const idx of fetchOrder) {
         if (activeFetches >= MAX_FETCH_CONCURRENCY) break;
         if (!blobs.has(idx) && !fetching.has(idx)) {
@@ -477,11 +484,11 @@
     return { leftIdx, rightIdx };
   }
 
-  function findNearestBitmap(targetIdx) {
+  function findNearestBitmap(targetIdx, maxDistance = 32) {
     if (bitmaps.has(targetIdx)) {
       return { idx: targetIdx, bmp: bitmaps.get(targetIdx) };
     }
-    for (let offset = 1; offset < TOTAL_FRAMES; offset++) {
+    for (let offset = 1; offset <= maxDistance; offset++) {
       const prev = targetIdx - offset;
       if (prev >= 0 && bitmaps.has(prev)) {
         return { idx: prev, bmp: bitmaps.get(prev) };
@@ -541,7 +548,7 @@
 
     const exactLower = bitmaps.get(lowerIdx) || null;
     const exactUpper = bitmaps.get(upperIdx) || null;
-    const rect = getDrawRect(w, h);
+    const rect = cachedDrawRect || getDrawRect(w, h);
 
     if (exactLower && exactUpper && lowerIdx !== upperIdx && blend > BLEND_THRESHOLD) {
       const blendStep = Math.round(blend * 32);
@@ -553,10 +560,17 @@
         ctx.fillRect(0, 0, w, h);
       }
 
-      ctx.globalAlpha = 1;
-      drawBitmap(exactLower, w, h, rect);
-      ctx.globalAlpha = blendStep / 32;
-      drawBitmap(exactUpper, w, h, rect);
+      if (blendStep >= 32) {
+        ctx.globalAlpha = 1;
+        drawBitmap(exactUpper, w, h, rect);
+      } else {
+        ctx.globalAlpha = 1;
+        drawBitmap(exactLower, w, h, rect);
+        if (blendStep > 0) {
+          ctx.globalAlpha = blendStep / 32;
+          drawBitmap(exactUpper, w, h, rect);
+        }
+      }
       ctx.globalAlpha = 1;
 
       lastDrawnFrameIdx = lowerIdx;
@@ -565,7 +579,7 @@
       return;
     }
 
-    if (!exactLower && !exactUpper) {
+    if (!exactLower || !exactUpper) {
       const bracket = findNearestBracket(framePos, 10);
       if (bracket.leftIdx >= 0 && bracket.rightIdx > bracket.leftIdx) {
         const span = bracket.rightIdx - bracket.leftIdx;
@@ -579,9 +593,14 @@
           ctx.fillRect(0, 0, w, h);
         }
 
-        ctx.globalAlpha = 1;
-        drawBitmap(bitmaps.get(bracket.leftIdx), w, h, rect);
-        if (blendStep > 0) {
+        if (blendStep >= 32) {
+          ctx.globalAlpha = 1;
+          drawBitmap(bitmaps.get(bracket.rightIdx), w, h, rect);
+        } else {
+          ctx.globalAlpha = 1;
+          drawBitmap(bitmaps.get(bracket.leftIdx), w, h, rect);
+        }
+        if (blendStep > 0 && blendStep < 32) {
           ctx.globalAlpha = blendStep / 32;
           drawBitmap(bitmaps.get(bracket.rightIdx), w, h, rect);
           ctx.globalAlpha = 1;
@@ -774,13 +793,6 @@
   }
 
   function onScroll() {
-    const nextProgress = getScrollProgress();
-    const delta = nextProgress - targetProgress;
-    if (Math.abs(delta) > 0.0001) {
-      scrollDirection = delta > 0 ? 1 : -1;
-    }
-    targetProgress = nextProgress;
-
     if (siteHeader) {
       const isScrolled = (window.scrollY || window.pageYOffset || 0) > 12;
       if (isScrolled !== lastIsScrolled) {
@@ -788,18 +800,9 @@
         siteHeader.classList.toggle('is-scrolled', isScrolled);
       }
     }
-
-    const center = getActiveCenterIndex();
-    if (Math.abs(center - lastPumpCenter) >= 2 || scrollDirection !== lastPumpDir) {
-      lastPumpCenter = center;
-      lastPumpDir = scrollDirection;
-      pumpQueues();
-    }
-    scheduleTick();
   }
 
   function resizeCanvas() {
-    updateLayoutCache();
     const rect = stageContainer.getBoundingClientRect();
     const cssW = Math.max(1, Math.round(rect.width));
     const cssH = Math.max(1, Math.round(rect.height));
@@ -810,6 +813,7 @@
     if (canvas.width !== pixelW || canvas.height !== pixelH) {
       canvas.width = pixelW;
       canvas.height = pixelH;
+      cachedDrawRect = getDrawRect(pixelW, pixelH);
       ctx.imageSmoothingEnabled = true;
       ctx.imageSmoothingQuality = 'high';
       if (!lastRenderKey) {
@@ -2014,7 +2018,7 @@
   }
 
   function init() {
-    updateLayoutCache();
+    createTimelineTrigger();
     targetProgress = getScrollProgress();
     currentProgress = targetProgress;
 
